@@ -54,7 +54,7 @@ python tools/case_analyzer.py CONFIG_PATH [-w WORK_DIR]
 - 为了避免机器人频繁发消息形成骚扰，默认运行时状态不会自动上报。有需要时，可以通过 `-l` 或 `--lark` 启动状态上报：
 
   ```bash
-  python run.py configs/eval_demo.py -l
+python run.py examples/eval_chat_demo.py -l
   ```
 
 ## API Model Tester

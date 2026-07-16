@@ -12,7 +12,7 @@ OpenCompass provides a streamlined workflow for evaluating a model, which consis
 
 **Visualization**: Once the evaluation is done, OpenCompass collates the results into an easy-to-read table and saves them as both CSV and TXT files. If you need real-time updates, you can activate lark reporting and get immediate status reports in your Lark clients.
 
-Coming up, we'll walk you through the basics of OpenCompass, showcasing evaluations of pretrained models [OPT-125M](https://huggingface.co/facebook/opt-125m) and [OPT-350M](https://huggingface.co/facebook/opt-350m) on the [SIQA](https://huggingface.co/datasets/social_i_qa) and [Winograd](https://huggingface.co/datasets/winograd_wsc) benchmark tasks. Their configuration files can be found at [configs/eval_demo.py](https://github.com/open-compass/opencompass/blob/main/configs/eval_demo.py).
+Coming up, we'll walk you through the basics of OpenCompass, showcasing evaluations of [InternLM2-Chat-1.8B](https://huggingface.co/internlm/internlm2-chat-1_8b) and [Qwen2-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2-1.5B-Instruct) on sampled [GSM8K](https://github.com/openai/grade-school-math) and [MATH](https://github.com/hendrycks/math) benchmark tasks. Their configuration files can be found at [examples/eval_chat_demo.py](https://github.com/open-compass/opencompass/blob/main/examples/eval_chat_demo.py).
 
 Before running this experiment, please make sure you have installed OpenCompass locally and it should run successfully under one _GTX-1660-6G_ GPU.
 For larger parameterized models like Llama-7B, refer to other examples provided in the [configs directory](https://github.com/open-compass/opencompass/tree/main/configs).
@@ -114,25 +114,25 @@ If you want to evaluate other models, please check out the "Command Line (Custom
 
 In addition to configuring the experiment through the command line, OpenCompass also allows users to write the full configuration of the experiment in a configuration file and run it directly through `run.py`. The configuration file is organized in Python format and must include the `datasets` and `models` fields.
 
-The test configuration for this time is [configs/eval_demo.py](https://github.com/open-compass/opencompass/blob/main/configs/eval_demo.py). This configuration introduces the required dataset and model configurations through the [inheritance mechanism](../user_guides/config.md#inheritance-mechanism) and combines the `datasets` and `models` fields in the required format.
+The test configuration for this time is [examples/eval_chat_demo.py](https://github.com/open-compass/opencompass/blob/main/examples/eval_chat_demo.py). This configuration introduces the required dataset and model configurations through the [inheritance mechanism](../user_guides/config.md#inheritance-mechanism) and combines the `datasets` and `models` fields in the required format.
 
 ```python
 from mmengine.config import read_base
 
 with read_base():
-    from .datasets.siqa.siqa_gen import siqa_datasets
-    from .datasets.winograd.winograd_ppl import winograd_datasets
-    from .models.opt.hf_opt_125m import opt125m
-    from .models.opt.hf_opt_350m import opt350m
+    from opencompass.configs.datasets.demo.demo_gsm8k_chat_gen import gsm8k_datasets
+    from opencompass.configs.datasets.demo.demo_math_chat_gen import math_datasets
+    from opencompass.configs.models.hf_internlm.hf_internlm2_chat_1_8b import models as hf_internlm2_chat_1_8b_models
+    from opencompass.configs.models.qwen.hf_qwen2_1_5b_instruct import models as hf_qwen2_1_5b_instruct_models
 
-datasets = [*siqa_datasets, *winograd_datasets]
-models = [opt125m, opt350m]
+datasets = gsm8k_datasets + math_datasets
+models = hf_internlm2_chat_1_8b_models + hf_qwen2_1_5b_instruct_models
 ```
 
 When running tasks, we just need to pass the path of the configuration file to `run.py`:
 
 ```bash
-python run.py configs/eval_demo.py
+python run.py examples/eval_chat_demo.py
 ```
 
 :::{dropdown} More about `models`
@@ -171,17 +171,17 @@ More information about model configuration can be found in [Prepare Models](../u
 
 Similar to models, dataset configuration files are provided under `configs/datasets`. Users can use `--datasets` in the command line or import related configurations in the configuration file via inheritance
 
-Below is a dataset-related configuration snippet from `configs/eval_demo.py`:
+Below is a dataset-related configuration snippet from `examples/eval_chat_demo.py`:
 
 ```python
 from mmengine.config import read_base  # Use mmengine.read_base() to read the base configuration
 
 with read_base():
     # Directly read the required dataset configurations from the preset dataset configurations
-    from .datasets.winograd.winograd_ppl import winograd_datasets  # Read Winograd configuration, evaluated based on PPL (perplexity)
-    from .datasets.siqa.siqa_gen import siqa_datasets  # Read SIQA configuration, evaluated based on generation
+    from opencompass.configs.datasets.demo.demo_gsm8k_chat_gen import gsm8k_datasets
+    from opencompass.configs.datasets.demo.demo_math_chat_gen import math_datasets
 
-datasets = [*siqa_datasets, *winograd_datasets]       # The final config needs to contain the required evaluation dataset list 'datasets'
+datasets = gsm8k_datasets + math_datasets       # The final config needs to contain the required evaluation dataset list 'datasets'
 ```
 
 Dataset configurations are typically of two types: 'ppl' and 'gen', indicating the evaluation method used. Where `ppl` means discriminative evaluation and `gen` means generative evaluation.
@@ -213,10 +213,11 @@ The following sections will use configuration-based method as an example to expl
 Since OpenCompass launches evaluation processes in parallel by default, we can start the evaluation in `--debug` mode for the first run and check if there is any problem. In `--debug` mode, the tasks will be executed sequentially and output will be printed in real time.
 
 ```bash
-python run.py configs/eval_demo.py -w outputs/demo --debug
+mkdir -p outputs/demo
+python run.py examples/eval_chat_demo.py -w outputs/demo --debug
 ```
 
-The pretrained models 'facebook/opt-350m' and 'facebook/opt-125m' will be automatically downloaded from HuggingFace during the first run.
+The pretrained models used by the demo will be automatically downloaded from HuggingFace during the first run.
 If everything is fine, you should see "Starting inference process" on screen:
 
 ```bash
@@ -226,7 +227,7 @@ If everything is fine, you should see "Starting inference process" on screen:
 Then you can press `ctrl+c` to interrupt the program, and run the following command in normal mode:
 
 ```bash
-python run.py configs/eval_demo.py -w outputs/demo
+python run.py examples/eval_chat_demo.py -w outputs/demo
 ```
 
 In normal mode, the evaluation tasks will be executed parallelly in the background, and their output will be redirected to the output directory `outputs/demo/{TIMESTAMP}`. The progress bar on the frontend only indicates the number of completed tasks, regardless of their success or failure. **Any backend task failures will only trigger a warning message in the terminal.**

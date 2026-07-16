@@ -13,7 +13,7 @@ python run.py $EXP {--slurm | --dlc | None} [-p PARTITION] [-q QUOTATYPE] [--deb
 - `run.py` 允许接受一个 .py 配置文件作为任务相关参数，里面需要包含 `datasets` 和 `models` 字段。
 
   ```bash
-  python run.py configs/eval_demo.py
+  python run.py examples/eval_chat_demo.py
   ```
 
 - 如果不传入配置文件，用户也可以通过 `--models MODEL1 MODEL2 ...` 和 `--datasets DATASET1 DATASET2 ...` 来指定模型和数据集:
@@ -92,7 +92,7 @@ python run.py $EXP {--slurm | --dlc | None} [-p PARTITION] [-q QUOTATYPE] [--deb
 3. 为了避免机器人频繁发消息形成骚扰，默认运行时状态不会自动上报。有需要时，可以通过 `-l` 或 `--lark` 启动状态上报：
 
    ```bash
-   python run.py configs/eval_demo.py -p {PARTITION} -l
+   python run.py examples/eval_chat_demo.py -p {PARTITION} -l
    ```
 
 ## 运行结果

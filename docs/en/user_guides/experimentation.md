@@ -13,7 +13,7 @@ Task Configuration (`$EXP`):
 - `run.py` accepts a .py configuration file as task-related parameters, which must include the `datasets` and `models` fields.
 
   ```bash
-  python run.py configs/eval_demo.py
+  python run.py examples/eval_chat_demo.py
   ```
 
 - If no configuration file is provided, users can also specify models and datasets using `--models MODEL1 MODEL2 ...` and `--datasets DATASET1 DATASET2 ...`:
@@ -92,7 +92,7 @@ Configuration method:
 3. To avoid frequent messages from the bot becoming a nuisance, status updates are not automatically reported by default. You can start status reporting using `-l` or `--lark` when needed:
 
    ```bash
-   python run.py configs/eval_demo.py -p {PARTITION} -l
+   python run.py examples/eval_chat_demo.py -p {PARTITION} -l
    ```
 
 ## Run Results

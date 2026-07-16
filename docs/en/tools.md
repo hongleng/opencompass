@@ -45,7 +45,7 @@ lark_bot_url = 'YOUR_WEBHOOK_URL'
 - To avoid the bot sending messages frequently and causing disturbance, the running status will not be reported automatically by default. If necessary, you can start status reporting through `-l` or `--lark`:
 
 ```bash
-python run.py configs/eval_demo.py -l
+python run.py examples/eval_chat_demo.py -l
 ```
 
 ## API Model Tester
